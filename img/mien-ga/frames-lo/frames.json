@@ -1,0 +1,42 @@
+{
+ "fps": 10.0,
+ "width": 240,
+ "height": 300,
+ "sheet": {
+  "per": 12,
+  "cols": 3,
+  "rows": 4
+ },
+ "clips": [
+  {
+   "k": "mien",
+   "count": 50,
+   "prefix": "c01-s"
+  },
+  {
+   "k": "nuoc",
+   "count": 50,
+   "prefix": "c02-s"
+  },
+  {
+   "k": "nam",
+   "count": 50,
+   "prefix": "c03-s"
+  },
+  {
+   "k": "ga",
+   "count": 50,
+   "prefix": "c04-s"
+  },
+  {
+   "k": "mang",
+   "count": 50,
+   "prefix": "c05-s"
+  },
+  {
+   "k": "ngo",
+   "count": 39,
+   "prefix": "c06-s"
+  }
+ ]
+}
