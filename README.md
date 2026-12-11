@@ -1,53 +1,53 @@
-# Landing page Miến gà sấy thăng hoa
+# Landing page Miến gà sấy thăng hoa – Masterchef Phạm Tuấn Hải
 
-Trang bán hàng một trang: miến gà sấy thăng hoa, bán theo thùng (1 thùng 6 gói 435.000đ, 2 thùng 780.000đ).
+Trang bán miến gà (sản phẩm số 1) trên polome.vn. Màn đầu là ảnh tô miến chụp thật tràn màn hình với khẩu hiệu in trên hộp, ảnh tự đổi và có nút dừng; cuộn xuống là bốn màn ảnh lớn, mỗi màn một câu.
 
-Đây là **trang tĩnh**: chỉ có HTML, CSS, JavaScript và ảnh. Không cần build, không có máy chủ riêng, không có cơ sở dữ liệu, không có form gửi dữ liệu.
+Đây là **trang tĩnh**: HTML, CSS, JavaScript và ảnh. Không cần build, không có máy chủ.
 
-## Đưa lên web
+## Đưa lên polome.vn
 
-Đưa nguyên thư mục gốc của repo lên một dịch vụ host trang tĩnh. File mở đầu là `index.html`.
+Đường dẫn dự kiến: **https://polome.vn/mien-ga/** (chờ shop xác nhận; đổi thì sửa `canonical`, `og:url`, `og:image` và JSON-LD trong `index.html`).
 
-**Cloudflare Pages (khuyên dùng):** miễn phí, không giới hạn băng thông, có máy chủ tại Việt Nam.
+1. Chép `index.html`, `css/`, `js/`, `img/`, `fonts/` vào thư mục `mien-ga` trong thư mục file tĩnh của web. Cập nhật bản mới thì chép đè toàn bộ.
+2. Đường dẫn phải có dấu `/` ở cuối, vì trang dùng đường dẫn tương đối.
 
-1. Vào Cloudflare, chọn Workers & Pages, tạo mới, chọn Pages, kết nối repo này.
-2. Framework preset: `None`.
-3. Build command: để trống.
-4. Build output directory: `/`.
-5. Bấm Deploy. Link có dạng `<ten-du-an>.pages.dev`, sau đó gắn tên miền riêng nếu có.
+Express (đặt trước route 404):
 
-Netlify, Vercel hay GitHub Pages cũng chạy được với cách làm tương tự: không có bước build, thư mục xuất bản là thư mục gốc.
-
-Lưu ý khi chọn host:
-
-- Mỗi lượt xem trên điện thoại tải khoảng 5 MB lúc đầu và tới khoảng 18 MB nếu cuộn hết hero. Tránh gói host giới hạn băng thông thấp.
-- Giữ nguyên các file `.bin` và `.avif`. Host phải trả `.avif` với kiểu `image/avif` (Cloudflare, Netlify, Vercel đều làm sẵn).
-- File lớn nhất khoảng 5,5 MB, tổng khoảng 1.400 file, nằm trong giới hạn của Cloudflare Pages (25 MB mỗi file, 20.000 file).
-
-## Nội dung còn thiếu (phải điền trước khi chạy quảng cáo)
-
-Trong `index.html` còn 4 chỗ đánh dấu `[CẦN NỘI DUNG]`:
-
-- Link Zalo và số điện thoại nhận đơn
-- Khu vực giao, thời gian, phí ship
-- Điều kiện đổi trả
-- Tên đơn vị bán, địa chỉ, số điện thoại
-
-## Cấu trúc
-
-```
-index.html
-css/landing.css
-js/landing.js          mã chạy trang (bản đọc được)
-js/landing.min.js      cùng mã, đã nén (dùng cho bản xem trên Claude artifact; trang web không cần)
-img/mien-ga/
-  pack-m/              hero trên điện thoại: frame theo cảnh, AVIF trước, WebP dự phòng
-  still-m/             ảnh nét khi dừng cuộn trên điện thoại (AVIF và WebP)
-  frames-m-lo/         ảnh mờ tải nhanh trên điện thoại, hiện trong lúc chờ
-  video/, still/       hero trên máy tính: video cuộn và ảnh nét khi dừng
-  frames/, frames-lo/  hero trên máy tính khi không chạy được video
-  icon/                ảnh 6 nguyên liệu trong khay trò chơi
-  frames-m/, video-m/  chỉ dùng khi thử nghiệm (#sheet, ?video)
+```js
+app.use('/mien-ga', express.static('/duong/dan/toi/mien-ga'));
 ```
 
-Khi sửa `js/landing.js` hoặc `css/landing.css`, tăng số `?v=` ở thẻ tương ứng trong `index.html` để trình duyệt của khách không dùng bản cũ.
+Nginx:
+
+```nginx
+location = /mien-ga { return 301 /mien-ga/; }
+location /mien-ga/ { alias /duong/dan/toi/mien-ga/; index index.html; }
+```
+
+## Nút mua và form
+
+- **Trên polome.vn:** nút mua cho đúng phân loại vào giỏ (`localStorage`, khoá `cart`, dạng `[{ id: "1", v, q }]`; v 0 = 1 thùng, 1 = 2 thùng, 2 = thùng 6 hộp mẫu mới) rồi mở `/gio-hang`. Form gửi số tới `POST /api/cskh/callback`.
+- **Ở nơi khác:** nút mua mở trang sản phẩm, form báo là bản xem thử và không gửi gì.
+- Phần "Người đã mua nói gì?" ẩn cho tới khi Polome có đánh giá đã duyệt cho sản phẩm 1, rồi tự hiện.
+
+## Kiểm tra sau khi deploy
+
+- Mở bằng điện thoại thật: màn đầu, ảnh tự đổi, nút dừng, thanh mua dính.
+- Bấm mua từng phân loại, xem giỏ có đúng phân loại, số lượng, giá.
+- Gửi thử một số điện thoại của shop, xem có vào mục gọi lại trong quản trị không.
+- Mở link hồ sơ tự công bố.
+- Dán link vào Zalo hoặc Facebook để xem ảnh xem trước (`img/og.jpg`).
+
+## Sửa nội dung
+
+- **Giá:** mảng `GIA` đầu `js/site.js`, và chữ giá trong `index.html` (màn đầu, phần "Chọn số thùng", thanh dính, JSON-LD).
+- **Chữ:** `index.html`.
+- Sửa file CSS hoặc JS xong, tăng số `?v=` của file đó trong `index.html`.
+
+## Lưu ý về nội dung
+
+- Thành phần, khối lượng, cách pha, hạn dùng, bảo quản, dinh dưỡng lấy theo bản tự công bố số 01/CF/2026 của Công ty CP Thực phẩm và Thương mại CF. Cột "1 hộp 85 g" trong bảng dinh dưỡng tính từ cột 100 g nhân 0,85.
+- Giá lấy trên trang sản phẩm Polome ngày 11/12/2026.
+- Review TikTok lấy từ Google Sheet "Tổng hợp ảnh và sản phẩm" của khách, lượt xem tính ngày 03/12/2026; câu trích là chú thích của chính video. Đây không phải lời khách đã mua ở Polome.
+- Ảnh tô miến là ảnh chụp thật trong Drive của khách (bao bì hộp bát mẫu cũ). Ảnh hộp mới lấy từ trang sản phẩm Polome.
+- Font Playfair Display và Be Vietnam Pro dùng giấy phép SIL Open Font License 1.1.
